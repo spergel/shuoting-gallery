@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shuoting Gallery · 说听</title>
+    <style>
+        :root {
+            --red: #c62828; --red-hover: #8e0000; --red-light: #ffcdd2;
+            --green: #2e7d32; --green-light: #c8e6c9;
+            --bg: #faf9f7; --card: #ffffff;
+            --text: #1a1a1a; --muted: #757575; --border: #e0e0e0;
+            --shadow: 0 2px 12px rgba(0,0,0,0.07);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.11);
+            --r: 16px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+        header { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 24px; position: sticky; top: 0; z-index: 10; }
+        .header-inner { max-width: 680px; margin: 0 auto; width: 100%; display: flex; align-items: center; justify-content: space-between; }
+        .logo { display: flex; flex-direction: column; line-height: 1; cursor: pointer; }
+        .logo-zh { font-size: 20px; font-weight: 800; color: var(--red); letter-spacing: 1px; }
+        .logo-py { font-size: 11px; color: var(--muted); letter-spacing: 0.5px; margin-top: 2px; }
+        .header-right { display: flex; align-items: center; gap: 14px; }
+        .lang-btn { padding: 4px 12px; border-radius: 100px; border: 1.5px solid var(--border); background: white; cursor: pointer; font-size: 12px; font-weight: 700; color: var(--muted); font-family: inherit; transition: all 0.12s; }
+        .lang-btn:hover { border-color: var(--red); color: var(--red); }
+        .kbd { display: inline-block; border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 11px; color: var(--muted); background: var(--bg); font-family: monospace; }
+        .kbd-hint { font-size: 12px; color: var(--muted); }
+
+        main { flex: 1; padding: 32px 16px; max-width: 680px; margin: 0 auto; width: 100%; }
+
+        /* HOME */
+        .home-title { text-align: center; margin-bottom: 32px; }
+        .home-name { font-size: 40px; font-weight: 900; color: var(--red); letter-spacing: 2px; margin-bottom: 4px; }
+        .home-name-py { font-size: 15px; color: var(--muted); letter-spacing: 1px; margin-bottom: 10px; }
+        .home-sub { color: var(--muted); font-size: 15px; line-height: 1.6; }
+
+        .mode-cards { display: grid; gap: 12px; margin-bottom: 20px; }
+        .mode-card { background: var(--card); border: 2px solid var(--border); border-radius: var(--r); padding: 20px 22px; cursor: pointer; transition: border-color 0.13s, box-shadow 0.13s; display: flex; gap: 16px; align-items: flex-start; }
+        .mode-card:hover { border-color: var(--red); box-shadow: var(--shadow); }
+        .mode-card.selected { border-color: var(--red); background: #fff5f5; }
+        .mode-icon { font-size: 26px; flex-shrink: 0; margin-top: 2px; }
+        .mode-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+        .mode-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+        .mode-example { font-size: 12px; color: var(--red); margin-top: 6px; font-weight: 600; font-family: 'Georgia', serif; }
+
+        .settings-row { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+        .settings-row label { font-size: 13px; color: var(--muted); font-weight: 600; }
+        .pill-group { display: flex; gap: 8px; }
+        .pill { padding: 5px 14px; border-radius: 100px; border: 1.5px solid var(--border); background: white; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text); transition: all 0.12s; font-family: inherit; }
+        .pill:hover { border-color: var(--red); }
+        .pill.active { background: var(--red); border-color: var(--red); color: white; }
+
+        .btn-start { display: block; width: 100%; padding: 15px; background: var(--red); color: white; border: none; border-radius: var(--r); font-size: 17px; font-weight: 700; cursor: pointer; transition: background 0.13s; font-family: inherit; }
+        .btn-start:hover { background: var(--red-hover); }
+        .btn-start:disabled { background: var(--border); color: var(--muted); cursor: default; }
+
+        /* LISTEN HOME */
+        .section-back-row { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+        .btn-back { background: none; border: 1.5px solid var(--border); border-radius: 100px; padding: 6px 14px; font-size: 13px; cursor: pointer; color: var(--muted); font-weight: 600; font-family: inherit; white-space: nowrap; transition: all 0.12s; }
+        .btn-back:hover { border-color: var(--red); color: var(--red); }
+        .section-title { font-size: 20px; font-weight: 800; }
+
+        /* PRACTICE */
+        .practice-header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+        .progress-wrap { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--red); border-radius: 3px; transition: width 0.4s ease; }
+        .score-badge { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+        /* PHASE STEPS (combined mode) */
+        .phase-steps { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 16px; }
+        .phase-step { font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 100px; border: 1.5px solid var(--border); color: var(--muted); }
+        .phase-step.active { color: var(--red); border-color: var(--red); background: #fff5f5; }
+        .phase-step.done { color: var(--green); border-color: var(--green-light); background: #f1f8e9; }
+        .phase-arrow { color: var(--muted); font-size: 14px; }
+
+        /* QUESTION CARD */
+        .question-card { background: var(--card); border-radius: 24px; padding: 36px 28px; text-align: center; margin-bottom: 20px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+        .q-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 16px; font-weight: 700; }
+        .cat-tag { display: inline-block; background: #fff5f5; color: var(--red); border: 1px solid var(--red-light); border-radius: 100px; padding: 3px 12px; font-size: 12px; font-weight: 700; margin-bottom: 24px; }
+        .play-btn { width: 84px; height: 84px; border-radius: 50%; background: var(--red); border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 30px; color: white; transition: all 0.15s; box-shadow: 0 4px 20px rgba(198,40,40,0.3); }
+        .play-btn:hover { transform: scale(1.06); box-shadow: 0 6px 28px rgba(198,40,40,0.4); }
+        .play-btn:active { transform: scale(0.96); }
+        .play-btn.playing { background: #2c2c2c; box-shadow: 0 2px 8px rgba(0,0,0,0.2); pointer-events: none; transform: none; }
+        .play-hint { font-size: 11px; color: var(--muted); margin-top: 10px; }
+
+        /* ANSWER GRID */
+        .answers-grid { display: grid; gap: 10px; }
+        .answers-grid.g2 { grid-template-columns: 1fr 1fr; }
+        .answers-grid.g3 { grid-template-columns: 1fr 1fr 1fr; }
+        .answers-grid.g4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+        .ans-btn { background: var(--card); border: 2px solid var(--border); border-radius: 14px; padding: 18px 10px; cursor: pointer; transition: all 0.13s; font-family: inherit; text-align: center; }
+        .ans-btn:hover:not(:disabled) { border-color: var(--red); box-shadow: var(--shadow); }
+        .ans-btn:disabled { cursor: default; }
+        .ans-btn .py { font-size: 24px; font-weight: 800; display: block; margin-bottom: 3px; }
+        .ans-btn .sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+        .ans-btn .key-hint { font-size: 10px; color: var(--muted); opacity: 0.5; margin-top: 5px; display: block; }
+        .ans-btn.correct { border-color: var(--green); background: #f1f8e9; }
+        .ans-btn.correct .py { color: var(--green); }
+        .ans-btn.wrong { border-color: #ef5350; background: #ffebee; }
+        .ans-btn.wrong .py { color: var(--red); }
+
+        /* COMBINED GRID */
+        .combined-wrap { overflow-x: auto; }
+        .combined-table { width: 100%; border-collapse: separate; border-spacing: 6px; }
+        .combined-table th { font-size: 13px; font-weight: 700; color: var(--muted); text-align: center; padding: 6px 4px; }
+        .combined-table th.row-label { font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; padding-right: 8px; text-align: right; }
+        .combined-table td { padding: 0; }
+        .combined-table .ans-btn { width: 100%; border-radius: 10px; padding: 12px 6px; }
+        .combined-table .ans-btn .py { font-size: 18px; }
+
+        /* FEEDBACK */
+        .feedback-bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-radius: 14px; margin-top: 14px; font-weight: 700; font-size: 15px; animation: slideUp 0.18s ease; }
+        .feedback-bar.correct { background: #e8f5e9; color: var(--green); border: 1.5px solid var(--green-light); }
+        .feedback-bar.wrong   { background: #ffebee; color: var(--red);   border: 1.5px solid var(--red-light); }
+        .btn-next { padding: 7px 18px; border-radius: 100px; border: 2px solid currentColor; background: transparent; cursor: pointer; font-size: 13px; font-weight: 700; color: inherit; font-family: inherit; transition: opacity 0.12s; white-space: nowrap; }
+        .btn-next:hover { opacity: 0.75; }
+
+        /* SPEAK / TARGET CARD */
+        .target-card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 36px 28px; text-align: center; margin-bottom: 20px; box-shadow: var(--shadow); }
+        .target-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 16px; font-weight: 700; }
+        .target-pinyin { font-size: 72px; font-weight: 900; color: var(--text); line-height: 1; margin-bottom: 8px; letter-spacing: -1px; }
+        .target-syl { font-size: 15px; color: var(--muted); font-weight: 500; margin-bottom: 24px; }
+        .hear-btn { background: none; border: 2px solid var(--border); border-radius: 100px; padding: 8px 20px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--muted); font-family: inherit; transition: all 0.12s; }
+        .hear-btn:hover { border-color: var(--red); color: var(--red); }
+
+        /* MIC */
+        .mic-area { text-align: center; margin-bottom: 20px; }
+        .mic-btn { width: 100px; height: 100px; border-radius: 50%; background: var(--red); border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 36px; color: white; transition: all 0.15s; box-shadow: 0 4px 20px rgba(198,40,40,0.3); margin-bottom: 14px; }
+        .mic-btn:hover { transform: scale(1.06); box-shadow: 0 6px 28px rgba(198,40,40,0.4); }
+        .mic-btn:active { transform: scale(0.96); }
+        .mic-btn.listening { background: var(--red-hover); animation: pulse 1s ease-in-out infinite; cursor: not-allowed; }
+        .mic-status { font-size: 14px; color: var(--muted); font-weight: 500; display: block; }
+        .mic-status.active { color: var(--red); font-weight: 700; }
+        @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,0.4),0 4px 20px rgba(198,40,40,0.3)}50%{box-shadow:0 0 0 16px rgba(198,40,40,0),0 4px 20px rgba(198,40,40,0.3)} }
+
+        /* SPEAK RESULT */
+        .result-card { background: var(--card); border: 2px solid var(--border); border-radius: var(--r); padding: 20px 24px; animation: slideUp 0.2s ease; }
+        .result-card.full-match { border-color: var(--green); background: #f1f8e9; }
+        .result-card.tone-wrong { border-color: #f57c00; background: #fff8e1; }
+        .result-card.syl-wrong  { border-color: var(--red); background: #ffebee; }
+        .result-card.no-result  { border-color: var(--border); background: var(--bg); }
+        .result-heard { font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+        .result-text { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+        .result-text .arrow { color: var(--muted); font-size: 20px; margin: 0 8px; font-weight: 400; }
+        .full-match .result-text { color: var(--green); }
+        .tone-wrong .result-text { color: #e65100; }
+        .syl-wrong  .result-text { color: var(--red); }
+        .result-verdict { font-size: 15px; font-weight: 600; margin-bottom: 16px; }
+        .full-match .result-verdict { color: var(--green); }
+        .tone-wrong .result-verdict { color: #e65100; }
+        .syl-wrong  .result-verdict { color: var(--red); }
+        .no-result  .result-verdict { color: var(--muted); }
+        .result-btns { display: flex; gap: 10px; }
+        .btn-retry { flex: 1; padding: 12px; border-radius: 12px; border: 2px solid var(--border); background: white; cursor: pointer; font-size: 14px; font-weight: 700; color: var(--text); font-family: inherit; transition: all 0.12s; }
+        .btn-retry:hover { border-color: var(--red); color: var(--red); }
+        .btn-next-q { flex: 1; padding: 12px; border-radius: 12px; border: none; background: var(--red); color: white; cursor: pointer; font-size: 14px; font-weight: 700; font-family: inherit; transition: background 0.12s; }
+        .btn-next-q:hover { background: var(--red-hover); }
+
+        /* RESULTS */
+        .results-card { background: var(--card); border-radius: 24px; padding: 48px 32px; text-align: center; border: 1px solid var(--border); box-shadow: var(--shadow-lg); }
+        .results-emoji { font-size: 52px; margin-bottom: 14px; }
+        .results-score { font-size: 80px; font-weight: 900; color: var(--red); line-height: 1; }
+        .results-pct   { font-size: 24px; font-weight: 400; color: var(--muted); margin-bottom: 8px; }
+        .results-label { color: var(--muted); font-size: 15px; margin-bottom: 32px; }
+        .results-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 28px; }
+        .results-stats.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+        .stat-box { background: var(--bg); border-radius: 12px; padding: 16px; }
+        .stat-box .val { font-size: 32px; font-weight: 800; }
+        .stat-box .key { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+        .results-btns { display: flex; gap: 12px; }
+        .btn-outline { flex: 1; padding: 13px; border-radius: 12px; border: 2px solid var(--border); background: white; cursor: pointer; font-size: 14px; font-weight: 700; color: var(--text); font-family: inherit; transition: all 0.12s; }
+        .btn-outline:hover { border-color: var(--red); color: var(--red); }
+
+        @keyframes slideUp { from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)} }
+        @media (max-width:500px) {
+            .answers-grid.g4{grid-template-columns:1fr 1fr}
+            .answers-grid.g3{grid-template-columns:1fr 1fr}
+            .question-card{padding:28px 18px}
+            .play-btn{width:70px;height:70px;font-size:24px}
+            .target-pinyin{font-size:56px}
+            .mic-btn{width:84px;height:84px;font-size:30px}
+            .kbd-hint{display:none}
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="header-inner">
+        <div class="logo" data-action="main-home">
+            <span class="logo-zh">说听 Gallery</span>
+            <span class="logo-py">Shuoting Gallery</span>
+        </div>
+        <div class="header-right">
+            <div class="kbd-hint" id="kbd-hint"></div>
+            <button class="lang-btn" data-action="lang">中文</button>
+        </div>
+    </div>
+</header>
+<main id="app"></main>
+
+<script>
+// ─── AUDIO ────────────────────────────────────────────────────
+const AUDIO_BASE = './audio';
+let _audio = null;
+
+function playAudio(syllable, tone) {
+    if (_audio) { _audio.pause(); _audio = null; }
+    const btn = document.querySelector('.play-btn');
+    if (btn) { btn.classList.add('playing'); btn.textContent = '■'; }
+    const resetBtn = () => { if (btn) { btn.classList.remove('playing'); btn.textContent = '▶'; } };
+    let errHandled = false;
+    const onError = () => {
+        if (errHandled) return; errHandled = true; resetBtn();
+        if ('speechSynthesis' in window) {
+            const u = new SpeechSynthesisUtterance(toneify(syllable, tone));
+            u.lang = 'zh-CN'; u.rate = 0.8; speechSynthesis.speak(u);
+        }
+    };
+    _audio = new Audio(`${AUDIO_BASE}/${syllable}${tone}.mp3`);
+    _audio.onended = resetBtn; _audio.onerror = onError;
+    _audio.play().catch(onError);
+}
+
+// ─── PINYIN UTILS ─────────────────────────────────────────────
+const TONE_MAP = { a:'āáǎà', e:'ēéěè', i:'īíǐì', o:'ōóǒò', u:'ūúǔù', ü:'ǖǘǚǜ' };
+
+function toneify(syllable, tone) {
+    if (!tone || tone === 5) return syllable;
+    const t = tone - 1, s = syllable;
+    if (s.includes('a'))  return s.replace('a', TONE_MAP.a[t]);
+    if (s.includes('e'))  return s.replace('e', TONE_MAP.e[t]);
+    if (s.includes('ou')) return s.replace('o', TONE_MAP.o[t]);
+    for (let i = s.length - 1; i >= 0; i--)
+        if (TONE_MAP[s[i]]) return s.slice(0,i) + TONE_MAP[s[i]][t] + s.slice(i+1);
+    return s;
+}
+
+function stripTone(s) {
+    return s.replace(/[āáǎà]/g,'a').replace(/[ēéěè]/g,'e')
+            .replace(/[īíǐì]/g,'i').replace(/[ōóǒò]/g,'o')
+            .replace(/[ūúǔù]/g,'u').replace(/[ǖǘǚǜ]/g,'ü')
+            .toLowerCase().trim();
+}
+function getToneFromPinyin(s) {
+    if (/[āēīōūǖ]/.test(s)) return 1;
+    if (/[áéíóúǘ]/.test(s)) return 2;
+    if (/[ǎěǐǒǔǚ]/.test(s)) return 3;
+    if (/[àèìòùǜ]/.test(s)) return 4;
+    return 5;
+}
+
+// ─── PINYIN-PRO (lazy) ────────────────────────────────────────
+let _getPinyin = null;
+async function loadPinyin() {
+    if (_getPinyin) return _getPinyin;
+    const mod = await import('https://esm.sh/pinyin-pro@3');
+    _getPinyin = mod.pinyin; return _getPinyin;
+}
+async function evaluate(targetSyl, targetTone, transcript) {
+    try {
+        const fn = await loadPinyin();
+        const full = fn(transcript, { toneType:'symbol', separator:' ' }).trim();
+        if (!full) return null;
+        const first   = full.split(/\s+/)[0];
+        const recSyl  = stripTone(first);
+        const recTone = getToneFromPinyin(first);
+        const sylMatch  = recSyl === targetSyl;
+        const toneMatch = recTone === targetTone;
+        return { transcript, pinyinDisplay:first, recSyl, recTone, sylMatch, toneMatch, fullMatch: sylMatch && toneMatch };
+    } catch { return null; }
+}
+
+// ─── TRANSLATIONS ─────────────────────────────────────────────
+const TONE_ORDINALS_ZH = ['','第一声','第二声','第三声','第四声'];
+const TONE_SHORT_ZH    = ['','一声','二声','三声','四声'];
+const T = {
+    en: {
+        kbdHint: '<span class="kbd">Space</span> replay &nbsp; <span class="kbd">1–4</span> select &nbsp; <span class="kbd">↵</span> next',
+        langToggle: '中文',
+        mainSub: 'Practice Mandarin phonetics — train your ear, work on your pronunciation, or both.',
+        appModes: [
+            { id:'listen', icon:'🎧', zh:'听', label:'Listen',   desc:'Hear sounds and tones — identify what you heard.', ex:'e.g. jiōng · qiōng · xiōng' },
+            { id:'speak',  icon:'🎤', zh:'说', label:'Speak',    desc:'Say a syllable — get instant feedback on what the app heard.', ex:'e.g. say zhōng, hear if it understood you' },
+            { id:'both',   icon:'🎯', zh:'说听',label:'Listen & Speak', desc:'Hear it, identify it, then say it back — both skills in one round.', ex:'e.g. hear zhōng → pick it → say it' },
+        ],
+        questionsLabel: 'QUESTIONS',
+        listenTitle: 'Listen Mode', backBtn: '← Back',
+        listenModes: [
+            { id:'sound',    icon:'🔊', label:'Sound Practice',    desc:'Same tone, identify the syllable.', example:'jiōng · qiōng · xiōng (all tone 1)' },
+            { id:'tone',     icon:'🎵', label:'Tone Practice',     desc:'Same syllable, identify the tone.', example:'jiōng · jióng · jiǒng · jiòng' },
+            { id:'combined', icon:'🎯', label:'Combined',          desc:'Full grid — identify both syllable and tone.', example:'3 syllables × 4 tones = 12 options' },
+        ],
+        chooseMode: 'Choose a mode above', startListenBtn: 'Start Listening →',
+        startSpeakBtn: 'Start Speaking →', startBothBtn: 'Start →',
+        spaceHint: 'Space to replay',
+        prompt: { sound:'Which sound did you hear?', tone:'Which tone did you hear?', combined:'Which did you hear?' },
+        sub: {
+            sound:    (tone,cat) => `All tone ${tone} · ${cat}`,
+            tone:     (syl,cat)  => `"${syl}" · ${cat}`,
+            combined: (cat)      => cat,
+        },
+        toneLabel: n => `Tone ${n}`, rowLabel: n => `Tone ${n}`,
+        correctMsg: d => `✓ Correct! ${d}`, wrongMsg: d => `✗ Answer: ${d}`,
+        nextBtn:'Next →', finishBtn:'See Results',
+        bothListenPrompt: 'Which sound did you hear?',
+        bothSpeakLabel:   'Now say it',
+        bothToSpeak:      'Now say it →',
+        resultLabel: p => p>=90?'Outstanding!':p>=70?'Great job!':p>=50?'Good effort!':'Keep at it!',
+        ofLabel: (s,t) => `${s} of ${t} correct`,
+        correctStat:'CORRECT', missedStat:'MISSED', listenStat:'LISTEN', speakStat:'SPEAK',
+        tryAgain:'Try Again', changeMode:'Change Mode', backHome:'← Home',
+    },
+    zh: {
+        kbdHint: '<span class="kbd">空格</span> 重播 &nbsp; <span class="kbd">1–4</span> 选择 &nbsp; <span class="kbd">↵</span> 下一题',
+        langToggle: 'ENG',
+        mainSub: '训练普通话语音——练听力、练口语，或两者兼顾。',
+        appModes: [
+            { id:'listen', icon:'🎧', zh:'听', label:'听力练习', desc:'听声调和发音，辨别你听到的内容。', ex:'例：jiōng · qiōng · xiōng' },
+            { id:'speak',  icon:'🎤', zh:'说', label:'口语练习', desc:'朗读音节，即时查看识别结果。', ex:'例：说 zhōng，看是否被识别' },
+            { id:'both',   icon:'🎯', zh:'说听',label:'说听练习', desc:'听、辨、说——三步合一，两种技能同步练习。', ex:'例：听 zhōng → 辨音 → 朗读' },
+        ],
+        questionsLabel: '题目数量',
+        listenTitle: '听力练习', backBtn: '← 返回',
+        listenModes: [
+            { id:'sound',    icon:'🔊', label:'辨音练习',   desc:'相同声调，辨别音节。', example:'jiōng · qiōng · xiōng（同为第一声）' },
+            { id:'tone',     icon:'🎵', label:'辨调练习',   desc:'相同音节，辨别声调。', example:'jiōng · jióng · jiǒng · jiòng' },
+            { id:'combined', icon:'🎯', label:'综合练习',   desc:'完整表格——同时辨别音节和声调。', example:'3个音节 × 4个声调 = 12个选项' },
+        ],
+        chooseMode: '请先选择练习模式', startListenBtn: '开始听力 →',
+        startSpeakBtn: '开始口语 →', startBothBtn: '开始练习 →',
+        spaceHint: '空格键 重播',
+        prompt: { sound:'你听到的是哪个发音？', tone:'你听到的是第几声？', combined:'你听到了什么？' },
+        sub: {
+            sound:    (tone,cat) => `全部${TONE_ORDINALS_ZH[tone]} · ${cat}`,
+            tone:     (syl,cat)  => `"${syl}" · ${cat}`,
+            combined: (cat)      => cat,
+        },
+        toneLabel: n => TONE_ORDINALS_ZH[n], rowLabel: n => TONE_SHORT_ZH[n],
+        correctMsg: d => `✓ 正确！${d}`, wrongMsg: d => `✗ 正确答案：${d}`,
+        nextBtn:'下一题 →', finishBtn:'查看结果',
+        bothListenPrompt: '你听到的是哪个发音？',
+        bothSpeakLabel:   '现在跟读',
+        bothToSpeak:      '现在跟读 →',
+        resultLabel: p => p>=90?'太棒了！':p>=70?'做得很好！':p>=50?'继续加油！':'多多练习！',
+        ofLabel: (s,t) => `答对${s}题，共${t}题`,
+        correctStat:'正确', missedStat:'错误', listenStat:'听力', speakStat:'口语',
+        tryAgain:'再试一次', changeMode:'切换模式', backHome:'← 首页',
+    }
+};
+
+// ─── GROUPS ───────────────────────────────────────────────────
+const GROUPS = [
+    {id:'zhi_zi',       syl:['zi','zhi'],            type:'initial', cat:'z / zh (i)'},
+    {id:'chi_ci',       syl:['ci','chi'],             type:'initial', cat:'c / ch (i)'},
+    {id:'shi_si',       syl:['si','shi'],             type:'initial', cat:'s / sh (i)'},
+    {id:'zcs_i',        syl:['zi','ci','si'],         type:'initial', cat:'z / c / s'},
+    {id:'rflx4',        syl:['zhi','chi','shi','ri'], type:'initial', cat:'zh / ch / sh / r'},
+    {id:'za_zha',       syl:['za','zha'],             type:'initial', cat:'z / zh'},
+    {id:'ze_zhe',       syl:['ze','zhe'],             type:'initial', cat:'z / zh'},
+    {id:'zu_zhu',       syl:['zu','zhu'],             type:'initial', cat:'z / zh'},
+    {id:'zao_zhao',     syl:['zao','zhao'],           type:'initial', cat:'z / zh'},
+    {id:'zou_zhou',     syl:['zou','zhou'],           type:'initial', cat:'z / zh'},
+    {id:'zan_zhan',     syl:['zan','zhan'],           type:'initial', cat:'z / zh'},
+    {id:'zang_zhang',   syl:['zang','zhang'],         type:'initial', cat:'z / zh'},
+    {id:'zen_zhen',     syl:['zen','zhen'],           type:'initial', cat:'z / zh'},
+    {id:'zeng_zheng',   syl:['zeng','zheng'],         type:'initial', cat:'z / zh'},
+    {id:'zong_zhong',   syl:['zong','zhong'],         type:'initial', cat:'z / zh'},
+    {id:'zuo_zhuo',     syl:['zuo','zhuo'],           type:'initial', cat:'z / zh'},
+    {id:'ca_cha',       syl:['ca','cha'],             type:'initial', cat:'c / ch'},
+    {id:'cao_chao',     syl:['cao','chao'],           type:'initial', cat:'c / ch'},
+    {id:'cou_chou',     syl:['cou','chou'],           type:'initial', cat:'c / ch'},
+    {id:'can_chan',      syl:['can','chan'],            type:'initial', cat:'c / ch'},
+    {id:'cang_chang',   syl:['cang','chang'],         type:'initial', cat:'c / ch'},
+    {id:'cen_chen',     syl:['cen','chen'],           type:'initial', cat:'c / ch'},
+    {id:'ceng_cheng',   syl:['ceng','cheng'],         type:'initial', cat:'c / ch'},
+    {id:'cong_chong',   syl:['cong','chong'],         type:'initial', cat:'c / ch'},
+    {id:'sa_sha',       syl:['sa','sha'],             type:'initial', cat:'s / sh'},
+    {id:'sao_shao',     syl:['sao','shao'],           type:'initial', cat:'s / sh'},
+    {id:'sou_shou',     syl:['sou','shou'],           type:'initial', cat:'s / sh'},
+    {id:'san_shan',     syl:['san','shan'],           type:'initial', cat:'s / sh'},
+    {id:'sang_shang',   syl:['sang','shang'],         type:'initial', cat:'s / sh'},
+    {id:'sen_shen',     syl:['sen','shen'],           type:'initial', cat:'s / sh'},
+    {id:'seng_sheng',   syl:['seng','sheng'],         type:'initial', cat:'s / sh'},
+    {id:'ba_pa',        syl:['ba','pa'],    type:'initial', cat:'b / p'},
+    {id:'bi_pi',        syl:['bi','pi'],    type:'initial', cat:'b / p'},
+    {id:'bo_po',        syl:['bo','po'],    type:'initial', cat:'b / p'},
+    {id:'bu_pu',        syl:['bu','pu'],    type:'initial', cat:'b / p'},
+    {id:'bai_pai',      syl:['bai','pai'],  type:'initial', cat:'b / p'},
+    {id:'bao_pao',      syl:['bao','pao'],  type:'initial', cat:'b / p'},
+    {id:'bei_pei',      syl:['bei','pei'],  type:'initial', cat:'b / p'},
+    {id:'ban_pan',      syl:['ban','pan'],  type:'initial', cat:'b / p'},
+    {id:'ben_pen',      syl:['ben','pen'],  type:'initial', cat:'b / p'},
+    {id:'bian_pian',    syl:['bian','pian'],type:'initial', cat:'b / p'},
+    {id:'biao_piao',    syl:['biao','piao'],type:'initial', cat:'b / p'},
+    {id:'bie_pie',      syl:['bie','pie'],  type:'initial', cat:'b / p'},
+    {id:'bin_pin',      syl:['bin','pin'],  type:'initial', cat:'b / p'},
+    {id:'bing_ping',    syl:['bing','ping'],type:'initial', cat:'b / p'},
+    {id:'da_ta',        syl:['da','ta'],    type:'initial', cat:'d / t'},
+    {id:'di_ti',        syl:['di','ti'],    type:'initial', cat:'d / t'},
+    {id:'du_tu',        syl:['du','tu'],    type:'initial', cat:'d / t'},
+    {id:'de_te',        syl:['de','te'],    type:'initial', cat:'d / t'},
+    {id:'dao_tao',      syl:['dao','tao'],  type:'initial', cat:'d / t'},
+    {id:'dou_tou',      syl:['dou','tou'],  type:'initial', cat:'d / t'},
+    {id:'dan_tan',      syl:['dan','tan'],  type:'initial', cat:'d / t'},
+    {id:'dang_tang',    syl:['dang','tang'],type:'initial', cat:'d / t'},
+    {id:'deng_teng',    syl:['deng','teng'],type:'initial', cat:'d / t'},
+    {id:'dian_tian',    syl:['dian','tian'],type:'initial', cat:'d / t'},
+    {id:'diao_tiao',    syl:['diao','tiao'],type:'initial', cat:'d / t'},
+    {id:'die_tie',      syl:['die','tie'],  type:'initial', cat:'d / t'},
+    {id:'ding_ting',    syl:['ding','ting'],type:'initial', cat:'d / t'},
+    {id:'dui_tui',      syl:['dui','tui'],  type:'initial', cat:'d / t'},
+    {id:'duo_tuo',      syl:['duo','tuo'],  type:'initial', cat:'d / t'},
+    {id:'ge_ke',        syl:['ge','ke'],    type:'initial', cat:'g / k'},
+    {id:'gu_ku',        syl:['gu','ku'],    type:'initial', cat:'g / k'},
+    {id:'gai_kai',      syl:['gai','kai'],  type:'initial', cat:'g / k'},
+    {id:'gao_kao',      syl:['gao','kao'],  type:'initial', cat:'g / k'},
+    {id:'gen_ken',      syl:['gen','ken'],  type:'initial', cat:'g / k'},
+    {id:'geng_keng',    syl:['geng','keng'],type:'initial', cat:'g / k'},
+    {id:'gong_kong',    syl:['gong','kong'],type:'initial', cat:'g / k'},
+    {id:'gou_kou',      syl:['gou','kou'],  type:'initial', cat:'g / k'},
+    {id:'gui_kui',      syl:['gui','kui'],  type:'initial', cat:'g / k'},
+    {id:'guo_kuo',      syl:['guo','kuo'],  type:'initial', cat:'g / k'},
+    {id:'guan_kuan',    syl:['guan','kuan'],type:'initial', cat:'g / k'},
+    {id:'guang_kuang',  syl:['guang','kuang'],type:'initial',cat:'g / k'},
+    {id:'jqx_i',        syl:['ji','qi','xi'],          type:'initial', cat:'j / q / x'},
+    {id:'jqx_ia',       syl:['jia','qia','xia'],        type:'initial', cat:'j / q / x'},
+    {id:'jqx_ian',      syl:['jian','qian','xian'],     type:'initial', cat:'j / q / x'},
+    {id:'jqx_iang',     syl:['jiang','qiang','xiang'],  type:'initial', cat:'j / q / x'},
+    {id:'jqx_iao',      syl:['jiao','qiao','xiao'],     type:'initial', cat:'j / q / x'},
+    {id:'jqx_ie',       syl:['jie','qie','xie'],        type:'initial', cat:'j / q / x'},
+    {id:'jqx_in',       syl:['jin','qin','xin'],        type:'initial', cat:'j / q / x'},
+    {id:'jqx_ing',      syl:['jing','qing','xing'],     type:'initial', cat:'j / q / x'},
+    {id:'jqx_iu',       syl:['jiu','qiu','xiu'],        type:'initial', cat:'j / q / x'},
+    {id:'jqx_iong',     syl:['jiong','qiong','xiong'],  type:'initial', cat:'j / q / x'},
+    {id:'jqx_u',        syl:['ju','qu','xu'],            type:'initial', cat:'j / q / x'},
+    {id:'jqx_uan',      syl:['juan','quan','xuan'],      type:'initial', cat:'j / q / x'},
+    {id:'jqx_ue',       syl:['jue','que','xue'],         type:'initial', cat:'j / q / x'},
+    {id:'jqx_un',       syl:['jun','qun','xun'],         type:'initial', cat:'j / q / x'},
+    {id:'na_la',        syl:['na','la'],    type:'initial', cat:'n / l'},
+    {id:'ni_li',        syl:['ni','li'],    type:'initial', cat:'n / l'},
+    {id:'nu_lu',        syl:['nu','lu'],    type:'initial', cat:'n / l'},
+    {id:'nv_lv',        syl:['nü','lü'],   type:'initial', cat:'n / l (ü)'},
+    {id:'nei_lei',      syl:['nei','lei'],  type:'initial', cat:'n / l'},
+    {id:'nao_lao',      syl:['nao','lao'],  type:'initial', cat:'n / l'},
+    {id:'nan_lan',      syl:['nan','lan'],  type:'initial', cat:'n / l'},
+    {id:'nang_lang',    syl:['nang','lang'],type:'initial', cat:'n / l'},
+    {id:'neng_leng',    syl:['neng','leng'],type:'initial', cat:'n / l'},
+    {id:'ning_ling',    syl:['ning','ling'],type:'initial', cat:'n / l'},
+    {id:'nian_lian',    syl:['nian','lian'],type:'initial', cat:'n / l'},
+    {id:'niang_liang',  syl:['niang','liang'],type:'initial',cat:'n / l'},
+    {id:'niao_liao',    syl:['niao','liao'],type:'initial', cat:'n / l'},
+    {id:'nie_lie',      syl:['nie','lie'],  type:'initial', cat:'n / l'},
+    {id:'niu_liu',      syl:['niu','liu'],  type:'initial', cat:'n / l'},
+    {id:'ban_bang',     syl:['ban','bang'],  type:'final', cat:'an / ang'},
+    {id:'fan_fang',     syl:['fan','fang'],  type:'final', cat:'an / ang'},
+    {id:'man_mang',     syl:['man','mang'],  type:'final', cat:'an / ang'},
+    {id:'dan_dang',     syl:['dan','dang'],  type:'final', cat:'an / ang'},
+    {id:'tan_tang',     syl:['tan','tang'],  type:'final', cat:'an / ang'},
+    {id:'lan_lang',     syl:['lan','lang'],  type:'final', cat:'an / ang'},
+    {id:'han_hang',     syl:['han','hang'],  type:'final', cat:'an / ang'},
+    {id:'gan_gang',     syl:['gan','gang'],  type:'final', cat:'an / ang'},
+    {id:'kan_kang',     syl:['kan','kang'],  type:'final', cat:'an / ang'},
+    {id:'ran_rang',     syl:['ran','rang'],  type:'final', cat:'an / ang'},
+    {id:'shan_shang',   syl:['shan','shang'],type:'final', cat:'an / ang'},
+    {id:'zhan_zhang',   syl:['zhan','zhang'],type:'final', cat:'an / ang'},
+    {id:'chan_chang',   syl:['chan','chang'], type:'final', cat:'an / ang'},
+    {id:'san_sang',     syl:['san','sang'],  type:'final', cat:'an / ang'},
+    {id:'can_cang',     syl:['can','cang'],  type:'final', cat:'an / ang'},
+    {id:'zan_zang',     syl:['zan','zang'],  type:'final', cat:'an / ang'},
+    {id:'ben_beng',     syl:['ben','beng'],  type:'final', cat:'en / eng'},
+    {id:'fen_feng',     syl:['fen','feng'],  type:'final', cat:'en / eng'},
+    {id:'men_meng',     syl:['men','meng'],  type:'final', cat:'en / eng'},
+    {id:'gen_geng',     syl:['gen','geng'],  type:'final', cat:'en / eng'},
+    {id:'hen_heng',     syl:['hen','heng'],  type:'final', cat:'en / eng'},
+    {id:'zhen_zheng',   syl:['zhen','zheng'],type:'final', cat:'en / eng'},
+    {id:'chen_cheng',   syl:['chen','cheng'],type:'final', cat:'en / eng'},
+    {id:'shen_sheng',   syl:['shen','sheng'],type:'final', cat:'en / eng'},
+    {id:'ren_reng',     syl:['ren','reng'],  type:'final', cat:'en / eng'},
+    {id:'zen_zeng',     syl:['zen','zeng'],  type:'final', cat:'en / eng'},
+    {id:'bin_bing',     syl:['bin','bing'],  type:'final', cat:'in / ing'},
+    {id:'lin_ling',     syl:['lin','ling'],  type:'final', cat:'in / ing'},
+    {id:'min_ming',     syl:['min','ming'],  type:'final', cat:'in / ing'},
+    {id:'pin_ping',     syl:['pin','ping'],  type:'final', cat:'in / ing'},
+    {id:'nin_ning',     syl:['nin','ning'],  type:'final', cat:'in / ing'},
+    {id:'jin_jing',     syl:['jin','jing'],  type:'final', cat:'in / ing'},
+    {id:'qin_qing',     syl:['qin','qing'],  type:'final', cat:'in / ing'},
+    {id:'xin_xing',     syl:['xin','xing'],  type:'final', cat:'in / ing'},
+    {id:'jian_jiang',   syl:['jian','jiang'], type:'final', cat:'ian / iang'},
+    {id:'qian_qiang',   syl:['qian','qiang'], type:'final', cat:'ian / iang'},
+    {id:'xian_xiang',   syl:['xian','xiang'], type:'final', cat:'ian / iang'},
+    {id:'lian_liang',   syl:['lian','liang'], type:'final', cat:'ian / iang'},
+    {id:'nian_niang',   syl:['nian','niang'], type:'final', cat:'ian / iang'},
+    {id:'guan_guang',   syl:['guan','guang'],  type:'final', cat:'uan / uang'},
+    {id:'kuan_kuang',   syl:['kuan','kuang'],  type:'final', cat:'uan / uang'},
+    {id:'huan_huang',   syl:['huan','huang'],  type:'final', cat:'uan / uang'},
+    {id:'zhuan_zhuang', syl:['zhuan','zhuang'],type:'final', cat:'uan / uang'},
+    {id:'chuan_chuang', syl:['chuan','chuang'],type:'final', cat:'uan / uang'},
+    {id:'shuan_shuang', syl:['shuan','shuang'],type:'final', cat:'uan / uang'},
+    {id:'gui_gei',      syl:['gui','gei'],   type:'final', cat:'ui / ei'},
+    {id:'dui_dei',      syl:['dui','dei'],   type:'final', cat:'ui / ei'},
+    {id:'hui_hei',      syl:['hui','hei'],   type:'final', cat:'ui / ei'},
+    {id:'zui_zei',      syl:['zui','zei'],   type:'final', cat:'ui / ei'},
+    {id:'zhui_zhei',    syl:['zhui','zhei'], type:'final', cat:'ui / ei'},
+];
+
+// ─── STATE ────────────────────────────────────────────────────
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+const state = {
+    screen: 'main-home',
+    lang: 'en',
+    qCount: 15,
+    // listen
+    listenMode: null,
+    questions: [], qIdx: 0, score: 0,
+    answered: false, selected: null,
+    // speak
+    speakQuestions: [], speakQIdx: 0, speakScore: 0,
+    speakListening: false, speakResult: null,
+    // both (combined)
+    bothQuestions: [], bothQIdx: 0,
+    bothListenScore: 0, bothSpeakScore: 0,
+    bothPhase: 'listen',  // 'listen' | 'speak'
+};
+function t() { return T[state.lang]; }
+
+// ─── QUESTION GENERATION ──────────────────────────────────────
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    return a;
+}
+
+function mkSoundQ() {
+    const g = pick(GROUPS), tone = pick([1,2,3,4]), syl = pick(g.syl);
+    return { mode:'sound', group:g, correct:{syl, tone}, options:shuffle(g.syl.map(s=>({syl:s, tone}))) };
+}
+function mkToneQ() {
+    const g = pick(GROUPS), syl = pick(g.syl), tone = pick([1,2,3,4]);
+    return { mode:'tone', group:g, correct:{syl, tone}, options:shuffle([1,2,3,4].map(tone=>({syl, tone}))) };
+}
+function mkCombinedQ() {
+    const g = pick(GROUPS);
+    return { mode:'combined', group:g, correct:{syl:pick(g.syl), tone:pick([1,2,3,4])},
+             gridOptions:[1,2,3,4].map(tone=>g.syl.map(syl=>({syl, tone}))) };
+}
+function makeListenQuestions(mode, n) {
+    const mk = mode==='sound'?mkSoundQ:mode==='tone'?mkToneQ:mkCombinedQ;
+    return Array.from({length:n}, mk);
+}
+
+function makeSpeakQuestions(n) {
+    const all = [];
+    for (const g of GROUPS) for (const syl of g.syl) for (const tone of [1,2,3,4]) all.push({g, syl, tone});
+    return shuffle(all).slice(0, n);
+}
+
+// Each combined question = same syllable/tone, first identify (sound mode), then speak
+function makeBothQuestions(n) {
+    const all = [];
+    for (const g of GROUPS) for (const syl of g.syl) for (const tone of [1,2,3,4]) all.push({g, syl, tone});
+    return shuffle(all).slice(0, n).map(({g, syl, tone}) => ({
+        g, syl, tone,
+        options: shuffle(g.syl.map(s => ({syl:s, tone})))
+    }));
+}
+
+// ─── SPEECH RECOGNITION ───────────────────────────────────────
+function startSpeechRecognition(getQuestion, onSuccess) {
+    if (!SR) return;
+    const recognition = new SR();
+    recognition.lang = 'zh-CN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+    recognition.continuous = false;
+
+    state.speakListening = true;
+    render();
+
+    recognition.onresult = async (e) => {
+        const q = getQuestion();
+        const transcripts = Array.from(e.results[0]).map(r => r.transcript);
+        state.speakListening = false;
+        let best = null;
+        for (const tr of transcripts) {
+            const ev = await evaluate(q.syl, q.tone, tr);
+            if (!best || (ev && ev.fullMatch)) best = ev || {transcript:tr, error:'parse'};
+            if (best && best.fullMatch) break;
+        }
+        state.speakResult = best || {transcript:transcripts[0], error:'parse', msg:'Could not parse.'};
+        if (state.speakResult.fullMatch) onSuccess();
+        render();
+        requestAnimationFrame(() => document.querySelector('.result-card')?.scrollIntoView({behavior:'smooth', block:'nearest'}));
+    };
+    recognition.onerror = (e) => {
+        state.speakListening = false;
+        if (e.error === 'aborted') return;
+        const msgs = {'not-allowed':'Microphone access denied.','no-speech':'No speech detected. Try again.','network':'Network error.','audio-capture':'No microphone found.'};
+        state.speakResult = {error:e.error, msg:msgs[e.error]||`Error: ${e.error}`};
+        render();
+    };
+    recognition.onend = () => {
+        if (state.speakListening) {
+            state.speakListening = false;
+            state.speakResult = {error:'no-speech', msg:'No speech detected. Try again.'};
+            render();
+        }
+    };
+    recognition.start();
+}
+
+// ─── LISTEN HELPERS ───────────────────────────────────────────
+function submitAnswer(syl, tone) {
+    if (state.answered) return;
+    state.answered = true; state.selected = {syl, tone};
+    const q = state.questions[state.qIdx];
+    if (syl===q.correct.syl && tone===q.correct.tone) state.score++;
+    render();
+    requestAnimationFrame(() => document.querySelector('.feedback-bar')?.scrollIntoView({behavior:'smooth', block:'nearest'}));
+}
+function listenNext() {
+    state.qIdx++; state.answered = false; state.selected = null;
+    if (state.qIdx >= state.questions.length) { state.screen='listen-results'; render(); }
+    else { render(); window.scrollTo({top:0,behavior:'instant'}); autoPlay(); }
+}
+function autoPlay() {
+    const q = state.questions[state.qIdx];
+    if (q) playAudio(q.correct.syl, q.correct.tone);
+}
+
+// ─── RENDER ───────────────────────────────────────────────────
+function updateHeader() {
+    const hint = document.getElementById('kbd-hint');
+    const langBtn = document.querySelector('[data-action="lang"]');
+    if (hint) hint.innerHTML = state.screen==='listen-practice' ? t().kbdHint : '';
+    if (langBtn) langBtn.textContent = t().langToggle;
+}
+
+function render() {
+    updateHeader();
+    const app = document.getElementById('app');
+    switch (state.screen) {
+        case 'main-home':       app.innerHTML = renderMainHome();       break;
+        case 'listen-home':     app.innerHTML = renderListenHome();     break;
+        case 'listen-practice': app.innerHTML = renderListenPractice(); break;
+        case 'listen-results':  app.innerHTML = renderResults('listen');break;
+        case 'speak-practice':  app.innerHTML = renderSpeakPractice();  break;
+        case 'speak-results':   app.innerHTML = renderResults('speak'); break;
+        case 'both-practice':   app.innerHTML = renderBothPractice();   break;
+        case 'both-results':    app.innerHTML = renderResults('both');  break;
+    }
+}
+
+function renderMainHome() {
+    const l = t();
+    const cards = l.appModes.map(m => `
+        <div class="mode-card" data-action="go-${m.id}">
+            <div class="mode-icon">${m.icon}</div>
+            <div>
+                <h3>${m.zh} · ${m.label}</h3>
+                <p>${m.desc}</p>
+                <div class="mode-example">${m.ex}</div>
+            </div>
+        </div>
+    `).join('');
+    const countHtml = [10,15,20].map(n =>
+        `<button class="pill${state.qCount===n?' active':''}" data-action="count" data-val="${n}">${n}</button>`
+    ).join('');
+    return `
+        <div class="home-title">
+            <div class="home-name">说听 Gallery</div>
+            <div class="home-name-py">Shuoting Gallery</div>
+            <div class="home-sub">${l.mainSub}</div>
+        </div>
+        <div class="mode-cards">${cards}</div>
+        <div class="settings-row">
+            <label>${l.questionsLabel}</label>
+            <div class="pill-group">${countHtml}</div>
+        </div>
+    `;
+}
+
+function renderListenHome() {
+    const l = t();
+    const cards = l.listenModes.map(m => `
+        <div class="mode-card${state.listenMode===m.id?' selected':''}" data-action="listen-mode" data-val="${m.id}">
+            <div class="mode-icon">${m.icon}</div>
+            <div>
+                <h3>${m.label}</h3>
+                <p>${m.desc}</p>
+                <div class="mode-example">${m.example}</div>
+            </div>
+        </div>
+    `).join('');
+    return `
+        <div class="section-back-row">
+            <button class="btn-back" data-action="main-home">${l.backBtn}</button>
+            <span class="section-title">🎧 ${l.listenTitle}</span>
+        </div>
+        <div class="mode-cards">${cards}</div>
+        <button class="btn-start" data-action="listen-start" ${!state.listenMode?'disabled':''}>
+            ${state.listenMode ? l.startListenBtn : l.chooseMode}
+        </button>
+    `;
+}
+
+function renderListenPractice() {
+    const l = t();
+    const q = state.questions[state.qIdx];
+    const pct = (state.qIdx / state.questions.length * 100).toFixed(1);
+    const prompt = l.prompt[q.mode];
+    const sub = q.mode==='sound' ? l.sub.sound(q.correct.tone, q.group.cat)
+              : q.mode==='tone'  ? l.sub.tone(q.correct.syl,  q.group.cat)
+              :                    l.sub.combined(q.group.cat);
+    const header = `
+        <div class="practice-header">
+            <button class="btn-back" data-action="main-home">${l.backBtn}</button>
+            <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="score-badge">${state.score} / ${state.qIdx}</div>
+        </div>
+    `;
+    const card = `
+        <div class="question-card">
+            <div class="q-label">${prompt}</div>
+            <div class="cat-tag">${sub}</div><br>
+            <button class="play-btn" data-action="play">▶</button>
+            <div class="play-hint">${l.spaceHint}</div>
+        </div>
+    `;
+    let answers = '';
+    if (q.mode === 'combined') {
+        answers = renderCombinedGrid(q);
+    } else {
+        const n = q.options.length, cls = n<=2?'g2':n===3?'g3':'g4';
+        const btns = q.options.map((opt, i) => {
+            const isCorrect  = opt.syl===q.correct.syl && opt.tone===q.correct.tone;
+            const isSelected = state.selected && opt.syl===state.selected.syl && opt.tone===state.selected.tone;
+            const st = state.answered ? (isCorrect?' correct':isSelected?' wrong':'') : '';
+            const label = q.mode==='tone'
+                ? `<span class="py">${toneify(opt.syl,opt.tone)}</span><span class="sub">${l.toneLabel(opt.tone)}</span>`
+                : `<span class="py">${toneify(opt.syl,opt.tone)}</span><span class="sub">${opt.syl}</span>`;
+            return `<button class="ans-btn${st}" data-action="ans" data-syl="${opt.syl}" data-tone="${opt.tone}"
+                ${state.answered?'disabled':''}>${label}<span class="key-hint">${i<4?`[${i+1}]`:''}</span></button>`;
+        }).join('');
+        answers = `<div class="answers-grid ${cls}">${btns}</div>`;
+    }
+    let feedback = '';
+    if (state.answered) {
+        const ok = state.selected && state.selected.syl===q.correct.syl && state.selected.tone===q.correct.tone;
+        const shown = `<strong>${toneify(q.correct.syl,q.correct.tone)}</strong>`;
+        const isLast = state.qIdx+1 >= state.questions.length;
+        feedback = `
+            <div class="feedback-bar ${ok?'correct':'wrong'}">
+                <span>${ok?l.correctMsg(shown):l.wrongMsg(shown)}</span>
+                <button class="btn-next" data-action="listen-next">${isLast?l.finishBtn:l.nextBtn} <span class="kbd">↵</span></button>
+            </div>
+        `;
+    }
+    return header + card + answers + feedback;
+}
+
+function renderCombinedGrid(q) {
+    const l = t();
+    const colHeaders = q.group.syl.map(s =>
+        `<th style="font-size:15px;font-weight:700;color:var(--text);padding:4px 8px">${s}</th>`
+    ).join('');
+    const rows = q.gridOptions.map((row, ri) => {
+        const cells = row.map(opt => {
+            const isCorrect  = opt.syl===q.correct.syl && opt.tone===q.correct.tone;
+            const isSelected = state.selected && opt.syl===state.selected.syl && opt.tone===state.selected.tone;
+            const st = state.answered ? (isCorrect?' correct':isSelected?' wrong':'') : '';
+            return `<td><button class="ans-btn${st}" data-action="ans"
+                data-syl="${opt.syl}" data-tone="${opt.tone}" ${state.answered?'disabled':''}>
+                <span class="py">${toneify(opt.syl,opt.tone)}</span>
+            </button></td>`;
+        }).join('');
+        return `<tr><th class="row-label">${l.rowLabel(ri+1)}</th>${cells}</tr>`;
+    }).join('');
+    return `<div class="combined-wrap"><table class="combined-table">
+        <thead><tr><th></th>${colHeaders}</tr></thead>
+        <tbody>${rows}</tbody>
+    </table></div>`;
+}
+
+function renderSpeakPractice() {
+    const q = state.speakQuestions[state.speakQIdx];
+    const pct = (state.speakQIdx / state.speakQuestions.length * 100).toFixed(1);
+    const display = toneify(q.syl, q.tone);
+    const header = `
+        <div class="practice-header">
+            <button class="btn-back" data-action="main-home">← Back</button>
+            <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="score-badge">${state.speakScore} / ${state.speakQIdx}</div>
+        </div>
+    `;
+    const target = `
+        <div class="target-card">
+            <div class="target-label">Say this syllable</div>
+            <div class="cat-tag">${q.g.cat}</div>
+            <div class="target-pinyin">${display}</div>
+            <div class="target-syl">${q.syl} · tone ${q.tone}</div>
+            <button class="hear-btn" data-action="hear">▶ Hear it</button>
+        </div>
+    `;
+    const isLast = state.speakQIdx+1 >= state.speakQuestions.length;
+    const mic = `
+        <div class="mic-area"><br>
+            <button class="mic-btn${state.speakListening?' listening':''}" data-action="mic">
+                ${state.speakListening?'◼':'🎤'}
+            </button>
+            <span class="mic-status${state.speakListening?' active':''}">
+                ${state.speakListening ? 'Listening…' : 'Tap the mic and say it'}
+            </span>
+        </div>
+    `;
+    return header + target + mic + renderSpeakResult(state.speakResult, isLast, 'speak-next');
+}
+
+function renderBothPractice() {
+    const q = state.bothQuestions[state.bothQIdx];
+    const n = state.bothQuestions.length;
+    const pts = state.bothListenScore + state.bothSpeakScore;
+    const pct = (state.bothQIdx / n * 100).toFixed(1);
+    const phase = state.bothPhase;
+    const l = t();
+    const header = `
+        <div class="practice-header">
+            <button class="btn-back" data-action="main-home">← Back</button>
+            <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="score-badge">${pts} / ${state.bothQIdx * 2}</div>
+        </div>
+    `;
+    const phaseSteps = `
+        <div class="phase-steps">
+            <div class="phase-step ${phase==='speak'?'done':'active'}">🎧 ${l.listenStat}</div>
+            <div class="phase-arrow">→</div>
+            <div class="phase-step ${phase==='speak'?'active':''}">🎤 ${l.speakStat}</div>
+        </div>
+    `;
+    if (phase === 'listen') {
+        const nc = q.options.length, cls = nc<=2?'g2':nc===3?'g3':'g4';
+        const optBtns = q.options.map((opt, i) => {
+            const isCorrect  = opt.syl === q.syl;
+            const isSelected = state.answered && state.selected && opt.syl===state.selected.syl;
+            const st = state.answered ? (isCorrect?' correct':isSelected?' wrong':'') : '';
+            return `<button class="ans-btn${st}" data-action="both-ans"
+                data-syl="${opt.syl}" data-tone="${opt.tone}" ${state.answered?'disabled':''}>
+                <span class="py">${toneify(opt.syl,opt.tone)}</span>
+                <span class="sub">${opt.syl}</span>
+                <span class="key-hint">${i<4?`[${i+1}]`:''}</span>
+            </button>`;
+        }).join('');
+        const card = `
+            <div class="question-card">
+                ${phaseSteps}
+                <div class="q-label">${l.bothListenPrompt}</div>
+                <div class="cat-tag">${q.g.cat}</div><br>
+                <button class="play-btn" data-action="both-play">▶</button>
+                <div class="play-hint">Tap to replay</div>
+            </div>
+        `;
+        let feedback = '';
+        if (state.answered) {
+            const ok = state.selected && state.selected.syl === q.syl;
+            const shown = `<strong>${toneify(q.syl, q.tone)}</strong>`;
+            feedback = `
+                <div class="feedback-bar ${ok?'correct':'wrong'}">
+                    <span>${ok ? l.correctMsg(shown) : l.wrongMsg(shown)}</span>
+                    <button class="btn-next" data-action="both-to-speak">${l.bothToSpeak} <span class="kbd">↵</span></button>
+                </div>
+            `;
+        }
+        return header + card + `<div class="answers-grid ${cls}">${optBtns}</div>` + feedback;
+    } else {
+        const display = toneify(q.syl, q.tone);
+        const isLast = state.bothQIdx+1 >= n;
+        return header + `
+            <div class="target-card">
+                ${phaseSteps}
+                <div class="target-label">${l.bothSpeakLabel}</div>
+                <div class="cat-tag">${q.g.cat}</div>
+                <div class="target-pinyin">${display}</div>
+                <div class="target-syl">${q.syl} · tone ${q.tone}</div>
+                <button class="hear-btn" data-action="hear">▶ Hear it again</button>
+            </div>
+            <div class="mic-area"><br>
+                <button class="mic-btn${state.speakListening?' listening':''}" data-action="mic">
+                    ${state.speakListening?'◼':'🎤'}
+                </button>
+                <span class="mic-status${state.speakListening?' active':''}">
+                    ${state.speakListening ? 'Listening…' : 'Tap the mic and say it'}
+                </span>
+            </div>
+            ${renderSpeakResult(state.speakResult, isLast, 'both-next')}
+        `;
+    }
+}
+
+function renderSpeakResult(r, isLast, nextAction) {
+    if (!r) return '';
+    const nextLbl = isLast ? 'See Results' : 'Next →';
+    if (r.error) return `
+        <div class="result-card no-result">
+            <div class="result-verdict">⚠ ${r.msg || 'Try again.'}</div>
+            <div class="result-btns">
+                <button class="btn-retry" data-action="speak-retry">Try Again</button>
+                <button class="btn-next-q" data-action="${nextAction}">${nextLbl}</button>
+            </div>
+        </div>
+    `;
+    const cls = r.fullMatch?'full-match':r.sylMatch?'tone-wrong':'syl-wrong';
+    const verdict = r.fullMatch
+        ? `✓ Perfect — heard ${r.pinyinDisplay}`
+        : r.sylMatch
+        ? `Close! Right syllable, wrong tone — heard ${r.pinyinDisplay}`
+        : `✗ Heard ${r.pinyinDisplay||r.transcript}`;
+    return `
+        <div class="result-card ${cls}">
+            <div class="result-heard">The app heard</div>
+            <div class="result-text">
+                <span>${r.transcript}</span><span class="arrow">→</span><span>${r.pinyinDisplay||'?'}</span>
+            </div>
+            <div class="result-verdict">${verdict}</div>
+            <div class="result-btns">
+                <button class="btn-retry" data-action="speak-retry">Try Again</button>
+                <button class="btn-next-q" data-action="${nextAction}">${nextLbl}</button>
+            </div>
+        </div>
+    `;
+}
+
+function renderResults(which) {
+    const l = t();
+    let score, total, pct, emoji, label, statsHtml, replayAction, replayLabel;
+    if (which === 'listen') {
+        score = state.score; total = state.questions.length;
+        pct = Math.round(score/total*100);
+        emoji = pct>=90?'🏆':pct>=70?'🎉':pct>=50?'👍':'💪';
+        label = `${l.resultLabel(pct)} &nbsp; ${l.ofLabel(score, total)}`;
+        statsHtml = `
+            <div class="stat-box"><div class="val" style="color:var(--green)">${score}</div><div class="key">${l.correctStat}</div></div>
+            <div class="stat-box"><div class="val" style="color:var(--red)">${total-score}</div><div class="key">${l.missedStat}</div></div>
+        `;
+        replayAction = 'listen-replay'; replayLabel = l.tryAgain;
+    } else if (which === 'speak') {
+        score = state.speakScore; total = state.speakQuestions.length;
+        pct = Math.round(score/total*100);
+        emoji = pct>=90?'🏆':pct>=70?'🎉':pct>=50?'👍':'💪';
+        label = `${pct>=90?'Outstanding!':pct>=70?'Great speaking!':pct>=50?'Good effort!':'Keep practicing!'} &nbsp; ${score} of ${total} correct`;
+        statsHtml = `
+            <div class="stat-box"><div class="val" style="color:var(--green)">${score}</div><div class="key">CORRECT</div></div>
+            <div class="stat-box"><div class="val" style="color:var(--red)">${total-score}</div><div class="key">MISSED</div></div>
+        `;
+        replayAction = 'speak-replay'; replayLabel = 'Try Again';
+    } else {
+        const ls = state.bothListenScore, ss = state.bothSpeakScore;
+        total = state.bothQuestions.length;
+        score = ls + ss;
+        pct = Math.round(score / (total*2) * 100);
+        emoji = pct>=90?'🏆':pct>=70?'🎉':pct>=50?'👍':'💪';
+        label = `${pct>=90?'Excellent!':pct>=70?'Great work!':pct>=50?'Good effort!':'Keep practicing!'} &nbsp; ${score} of ${total*2} pts`;
+        statsHtml = `
+            <div class="stat-box"><div class="val" style="color:var(--green)">${ls}/${total}</div><div class="key">🎧 ${l.listenStat}</div></div>
+            <div class="stat-box"><div class="val" style="color:var(--green)">${ss}/${total}</div><div class="key">🎤 ${l.speakStat}</div></div>
+        `;
+        replayAction = 'both-replay'; replayLabel = 'Try Again';
+    }
+    return `
+        <div class="results-card">
+            <div class="results-emoji">${emoji}</div>
+            <div class="results-score">${pct}<span class="results-pct">%</span></div>
+            <div class="results-label">${label}</div>
+            <div class="results-stats">${statsHtml}</div>
+            <div class="results-btns">
+                <button class="btn-outline" data-action="${replayAction}">${replayLabel}</button>
+                <button class="btn-outline" data-action="main-home">${l.backHome}</button>
+            </div>
+        </div>
+    `;
+}
+
+// ─── ACTIONS ──────────────────────────────────────────────────
+document.addEventListener('click', e => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const { action, val, syl, tone } = el.dataset;
+
+    // Global
+    if (action === 'main-home') { state.screen = 'main-home'; render(); }
+    if (action === 'lang') { state.lang = state.lang==='en'?'zh':'en'; render(); }
+    if (action === 'count') { state.qCount = +val; render(); }
+
+    // Main home → modes
+    if (action === 'go-listen') { state.screen = 'listen-home'; render(); }
+    if (action === 'go-speak') {
+        Object.assign(state, { speakQuestions: makeSpeakQuestions(state.qCount), speakQIdx:0, speakScore:0, speakResult:null, speakListening:false, screen:'speak-practice' });
+        render(); window.scrollTo({top:0,behavior:'instant'});
+    }
+    if (action === 'go-both') {
+        Object.assign(state, { bothQuestions: makeBothQuestions(state.qCount), bothQIdx:0, bothListenScore:0, bothSpeakScore:0, bothPhase:'listen', answered:false, selected:null, speakResult:null, speakListening:false, screen:'both-practice' });
+        render(); window.scrollTo({top:0,behavior:'instant'});
+        const q = state.bothQuestions[0]; if (q) playAudio(q.syl, q.tone);
+    }
+
+    // Listen home
+    if (action === 'listen-mode') { state.listenMode = val; render(); }
+    if (action === 'listen-start') {
+        if (!state.listenMode) return;
+        Object.assign(state, { questions: makeListenQuestions(state.listenMode, state.qCount), qIdx:0, score:0, answered:false, selected:null, screen:'listen-practice' });
+        render(); window.scrollTo({top:0,behavior:'instant'}); autoPlay();
+    }
+
+    // Listen practice
+    if (action === 'play') { autoPlay(); }
+    if (action === 'ans') { submitAnswer(syl, +tone); }
+    if (action === 'listen-next') { listenNext(); }
+    if (action === 'listen-replay') {
+        Object.assign(state, { questions: makeListenQuestions(state.listenMode, state.qCount), qIdx:0, score:0, answered:false, selected:null, screen:'listen-practice' });
+        render(); window.scrollTo({top:0,behavior:'instant'}); autoPlay();
+    }
+
+    // Speak practice
+    if (action === 'hear') {
+        const q = state.screen==='speak-practice' ? state.speakQuestions[state.speakQIdx] : state.bothQuestions[state.bothQIdx];
+        if (q) playAudio(q.syl, q.tone);
+    }
+    if (action === 'mic') {
+        if (state.speakListening || state.speakResult) return;
+        if (state.screen === 'speak-practice')
+            startSpeechRecognition(() => state.speakQuestions[state.speakQIdx], () => { state.speakScore++; });
+        else if (state.screen === 'both-practice' && state.bothPhase === 'speak')
+            startSpeechRecognition(() => state.bothQuestions[state.bothQIdx], () => { state.bothSpeakScore++; });
+    }
+    if (action === 'speak-retry') { state.speakResult = null; state.speakListening = false; render(); }
+    if (action === 'speak-next') {
+        state.speakQIdx++; state.speakResult = null; state.speakListening = false;
+        if (state.speakQIdx >= state.speakQuestions.length) { state.screen='speak-results'; render(); }
+        else { render(); window.scrollTo({top:0,behavior:'instant'}); }
+    }
+    if (action === 'speak-replay') {
+        Object.assign(state, { speakQuestions: makeSpeakQuestions(state.qCount), speakQIdx:0, speakScore:0, speakResult:null, speakListening:false, screen:'speak-practice' });
+        render(); window.scrollTo({top:0,behavior:'instant'});
+    }
+
+    // Both practice
+    if (action === 'both-play') { const q=state.bothQuestions[state.bothQIdx]; if(q) playAudio(q.syl,q.tone); }
+    if (action === 'both-ans') {
+        if (state.answered) return;
+        state.answered = true; state.selected = {syl, tone:+tone};
+        if (syl === state.bothQuestions[state.bothQIdx].syl) state.bothListenScore++;
+        render();
+        requestAnimationFrame(() => document.querySelector('.feedback-bar')?.scrollIntoView({behavior:'smooth',block:'nearest'}));
+    }
+    if (action === 'both-to-speak') {
+        state.bothPhase = 'speak'; state.speakResult = null; state.speakListening = false;
+        render(); window.scrollTo({top:0,behavior:'instant'});
+    }
+    if (action === 'both-next') {
+        state.bothQIdx++; state.bothPhase = 'listen';
+        state.answered = false; state.selected = null;
+        state.speakResult = null; state.speakListening = false;
+        if (state.bothQIdx >= state.bothQuestions.length) { state.screen='both-results'; render(); }
+        else {
+            render(); window.scrollTo({top:0,behavior:'instant'});
+            const q = state.bothQuestions[state.bothQIdx]; if (q) playAudio(q.syl, q.tone);
+        }
+    }
+    if (action === 'both-replay') {
+        Object.assign(state, { bothQuestions: makeBothQuestions(state.qCount), bothQIdx:0, bothListenScore:0, bothSpeakScore:0, bothPhase:'listen', answered:false, selected:null, speakResult:null, speakListening:false, screen:'both-practice' });
+        render(); window.scrollTo({top:0,behavior:'instant'});
+        const q = state.bothQuestions[0]; if (q) playAudio(q.syl, q.tone);
+    }
+});
+
+document.addEventListener('keydown', e => {
+    // Listen practice shortcuts
+    if (state.screen === 'listen-practice') {
+        if (e.key===' '||e.code==='Space') { e.preventDefault(); autoPlay(); }
+        if (e.key==='Enter' && state.answered) { listenNext(); }
+        if (!state.answered && ['1','2','3','4'].includes(e.key)) {
+            const q = state.questions[state.qIdx];
+            if (q.mode !== 'combined' && q.options) { const opt=q.options[+e.key-1]; if(opt) submitAnswer(opt.syl,opt.tone); }
+        }
+    }
+    // Both practice: listen phase shortcuts
+    if (state.screen === 'both-practice' && state.bothPhase === 'listen') {
+        if (e.key===' '||e.code==='Space') { e.preventDefault(); const q=state.bothQuestions[state.bothQIdx]; if(q) playAudio(q.syl,q.tone); }
+        if (e.key==='Enter' && state.answered) {
+            state.bothPhase='speak'; state.speakResult=null; state.speakListening=false;
+            render(); window.scrollTo({top:0,behavior:'instant'});
+        }
+        if (!state.answered && ['1','2','3','4'].includes(e.key)) {
+            const q = state.bothQuestions[state.bothQIdx];
+            const opt = q.options[+e.key-1];
+            if (opt) {
+                state.answered=true; state.selected={syl:opt.syl,tone:opt.tone};
+                if (opt.syl===q.syl) state.bothListenScore++;
+                render();
+                requestAnimationFrame(()=>document.querySelector('.feedback-bar')?.scrollIntoView({behavior:'smooth',block:'nearest'}));
+            }
+        }
+    }
+});
+
+render();
+</script>
+</body>
+</html>

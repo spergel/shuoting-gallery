@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>听到你吗 · Speak</title>
+    <style>
+        :root {
+            --red: #c62828;
+            --red-hover: #8e0000;
+            --red-light: #ffcdd2;
+            --green: #2e7d32;
+            --green-light: #c8e6c9;
+            --blue: #1565c0;
+            --bg: #faf9f7;
+            --card: #ffffff;
+            --text: #1a1a1a;
+            --muted: #757575;
+            --border: #e0e0e0;
+            --shadow: 0 2px 12px rgba(0,0,0,0.07);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.11);
+            --r: 16px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 24px;
+            position: sticky; top: 0; z-index: 10;
+        }
+        .header-inner {
+            max-width: 680px; margin: 0 auto; width: 100%;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .logo { display: flex; flex-direction: column; line-height: 1; text-decoration: none; }
+        .logo-zh { font-size: 20px; font-weight: 800; color: var(--red); letter-spacing: 1px; }
+        .logo-py { font-size: 11px; color: var(--muted); letter-spacing: 0.5px; margin-top: 2px; }
+        .mode-pill {
+            font-size: 12px; font-weight: 700;
+            background: #e3f2fd; color: var(--blue);
+            border: 1.5px solid #90caf9;
+            border-radius: 100px; padding: 3px 12px;
+        }
+
+        main { flex: 1; padding: 32px 16px; max-width: 680px; margin: 0 auto; width: 100%; }
+
+        /* HOME */
+        .home-title { text-align: center; margin-bottom: 36px; }
+        .home-name { font-size: 36px; font-weight: 900; color: var(--red); letter-spacing: 2px; margin-bottom: 4px; }
+        .home-mode { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+        .home-sub { color: var(--muted); font-size: 15px; line-height: 1.6; max-width: 480px; margin: 0 auto; }
+
+        .info-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: var(--r); padding: 20px 24px; margin-bottom: 20px;
+        }
+        .info-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+        .info-card ul { list-style: none; }
+        .info-card ul li { font-size: 14px; line-height: 1.6; padding: 3px 0; }
+        .info-card ul li::before { content: '→ '; color: var(--red); font-weight: 700; }
+        .warn { background: #fff8e1; border-color: #ffe082; }
+        .warn h3 { color: #f57f17; }
+
+        .settings-row {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: var(--r); padding: 16px 20px; margin-bottom: 20px;
+            display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+        }
+        .settings-row label { font-size: 13px; color: var(--muted); font-weight: 600; }
+        .pill-group { display: flex; gap: 8px; }
+        .pill {
+            padding: 5px 14px; border-radius: 100px; border: 1.5px solid var(--border);
+            background: white; cursor: pointer; font-size: 13px; font-weight: 600;
+            color: var(--text); transition: all 0.12s; font-family: inherit;
+        }
+        .pill:hover { border-color: var(--red); }
+        .pill.active { background: var(--red); border-color: var(--red); color: white; }
+
+        .btn-start {
+            display: block; width: 100%; padding: 15px;
+            background: var(--red); color: white; border: none; border-radius: var(--r);
+            font-size: 17px; font-weight: 700; cursor: pointer; transition: background 0.13s;
+            font-family: inherit;
+        }
+        .btn-start:hover { background: var(--red-hover); }
+        .btn-start:disabled { background: var(--border); color: var(--muted); cursor: default; }
+
+        /* PRACTICE */
+        .practice-header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+        .btn-back {
+            background: none; border: 1.5px solid var(--border);
+            border-radius: 100px; padding: 6px 14px; font-size: 13px;
+            cursor: pointer; color: var(--muted); transition: all 0.12s;
+            font-weight: 600; font-family: inherit; white-space: nowrap;
+        }
+        .btn-back:hover { border-color: var(--red); color: var(--red); }
+        .progress-wrap { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--red); border-radius: 3px; transition: width 0.4s ease; }
+        .score-badge { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+        /* TARGET CARD */
+        .target-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 24px; padding: 36px 28px; text-align: center;
+            margin-bottom: 20px; box-shadow: var(--shadow);
+        }
+        .target-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 16px; font-weight: 700; }
+        .cat-tag {
+            display: inline-block; background: #fff5f5; color: var(--red);
+            border: 1px solid var(--red-light); border-radius: 100px;
+            padding: 3px 12px; font-size: 12px; font-weight: 700; margin-bottom: 20px;
+        }
+        .target-pinyin {
+            font-size: 72px; font-weight: 900; color: var(--text);
+            line-height: 1; margin-bottom: 8px; letter-spacing: -1px;
+        }
+        .target-syl { font-size: 16px; color: var(--muted); font-weight: 500; margin-bottom: 24px; }
+
+        .hear-btn {
+            background: none; border: 2px solid var(--border);
+            border-radius: 100px; padding: 8px 20px;
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            color: var(--muted); font-family: inherit; transition: all 0.12s;
+        }
+        .hear-btn:hover { border-color: var(--red); color: var(--red); }
+
+        /* MIC AREA */
+        .mic-area { text-align: center; margin-bottom: 20px; }
+        .mic-btn {
+            width: 100px; height: 100px; border-radius: 50%;
+            background: var(--red); border: none; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 36px; color: white;
+            transition: all 0.15s;
+            box-shadow: 0 4px 20px rgba(198,40,40,0.3);
+            margin-bottom: 14px;
+        }
+        .mic-btn:hover { transform: scale(1.06); box-shadow: 0 6px 28px rgba(198,40,40,0.4); }
+        .mic-btn:active { transform: scale(0.96); }
+        .mic-btn.listening {
+            background: var(--red-hover);
+            animation: pulse 1s ease-in-out infinite;
+            cursor: not-allowed;
+        }
+        .mic-btn.disabled { background: #9e9e9e; cursor: not-allowed; pointer-events: none; box-shadow: none; }
+        .mic-status { font-size: 14px; color: var(--muted); font-weight: 500; }
+        .mic-status.active { color: var(--red); font-weight: 700; }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(198,40,40,0.4), 0 4px 20px rgba(198,40,40,0.3); }
+            50%       { box-shadow: 0 0 0 16px rgba(198,40,40,0), 0 4px 20px rgba(198,40,40,0.3); }
+        }
+
+        /* RESULT */
+        .result-card {
+            background: var(--card); border: 2px solid var(--border);
+            border-radius: var(--r); padding: 20px 24px;
+            animation: slideUp 0.2s ease;
+        }
+        .result-card.full-match   { border-color: var(--green); background: #f1f8e9; }
+        .result-card.tone-wrong   { border-color: #f57c00; background: #fff8e1; }
+        .result-card.syl-wrong    { border-color: var(--red); background: #ffebee; }
+        .result-card.no-result    { border-color: var(--border); background: var(--bg); }
+
+        .result-heard {
+            font-size: 13px; color: var(--muted); font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px;
+        }
+        .result-text {
+            font-size: 28px; font-weight: 800; margin-bottom: 4px;
+        }
+        .result-text .chars { color: var(--text); }
+        .result-text .arrow { color: var(--muted); font-size: 20px; margin: 0 8px; font-weight: 400; }
+        .result-text .recog-py { }
+        .full-match .result-text  { color: var(--green); }
+        .tone-wrong .result-text  { color: #e65100; }
+        .syl-wrong .result-text   { color: var(--red); }
+
+        .result-verdict {
+            font-size: 15px; font-weight: 600; margin-bottom: 16px;
+        }
+        .full-match .result-verdict { color: var(--green); }
+        .tone-wrong .result-verdict { color: #e65100; }
+        .syl-wrong  .result-verdict { color: var(--red); }
+        .no-result  .result-verdict { color: var(--muted); }
+
+        .result-btns { display: flex; gap: 10px; }
+        .btn-retry {
+            flex: 1; padding: 12px; border-radius: 12px;
+            border: 2px solid var(--border); background: white;
+            cursor: pointer; font-size: 14px; font-weight: 700;
+            color: var(--text); font-family: inherit; transition: all 0.12s;
+        }
+        .btn-retry:hover { border-color: var(--red); color: var(--red); }
+        .btn-next-q {
+            flex: 1; padding: 12px; border-radius: 12px;
+            border: none; background: var(--red); color: white;
+            cursor: pointer; font-size: 14px; font-weight: 700;
+            font-family: inherit; transition: background 0.12s;
+        }
+        .btn-next-q:hover { background: var(--red-hover); }
+
+        /* RESULTS */
+        .results-card {
+            background: var(--card); border-radius: 24px; padding: 48px 32px;
+            text-align: center; border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+        }
+        .results-emoji { font-size: 52px; margin-bottom: 14px; }
+        .results-score { font-size: 80px; font-weight: 900; color: var(--red); line-height: 1; }
+        .results-pct   { font-size: 24px; color: var(--muted); }
+        .results-label { color: var(--muted); font-size: 15px; margin-bottom: 32px; }
+        .results-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 28px; }
+        .stat-box { background: var(--bg); border-radius: 12px; padding: 16px; }
+        .stat-box .val { font-size: 32px; font-weight: 800; }
+        .stat-box .key { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+        .results-btns { display: flex; gap: 12px; }
+        .btn-outline {
+            flex: 1; padding: 13px; border-radius: 12px;
+            border: 2px solid var(--border); background: white;
+            cursor: pointer; font-size: 14px; font-weight: 700;
+            color: var(--text); font-family: inherit; transition: all 0.12s;
+        }
+        .btn-outline:hover { border-color: var(--red); color: var(--red); }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 500px) {
+            .target-pinyin { font-size: 56px; }
+            .mic-btn { width: 84px; height: 84px; font-size: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <a class="logo" href="index.html">
+            <span class="logo-zh">听到你吗</span>
+            <span class="logo-py">tīngdàonǐma</span>
+        </a>
+        <span class="mode-pill">🎤 Speak Mode</span>
+    </div>
+</header>
+<main id="app"></main>
+
+<script type="module">
+import { pinyin as getPinyin } from 'https://esm.sh/pinyin-pro@3';
+
+// ─────────────────────────────────────────────────────────────
+// AUDIO (same as index.html)
+// ─────────────────────────────────────────────────────────────
+const AUDIO_BASE = './audio';
+let _audio = null;
+
+function playAudio(syllable, tone) {
+    if (_audio) { _audio.pause(); _audio = null; }
+    _audio = new Audio(`${AUDIO_BASE}/${syllable}${tone}.mp3`);
+    _audio.onerror = () => {
+        if ('speechSynthesis' in window) {
+            const u = new SpeechSynthesisUtterance(toneify(syllable, tone));
+            u.lang = 'zh-CN'; u.rate = 0.8;
+            speechSynthesis.speak(u);
+        }
+    };
+    _audio.play().catch(() => _audio && _audio.dispatchEvent(new Event('error')));
+}
+
+// ─────────────────────────────────────────────────────────────
+// PINYIN UTILS
+// ─────────────────────────────────────────────────────────────
+const TONE_MAP = {
+    a: 'āáǎà', e: 'ēéěè', i: 'īíǐì',
+    o: 'ōóǒò', u: 'ūúǔù', ü: 'ǖǘǚǜ'
+};
+
+function toneify(syllable, tone) {
+    if (!tone || tone === 5) return syllable;
+    const t = tone - 1, s = syllable;
+    if (s.includes('a'))  return s.replace('a', TONE_MAP.a[t]);
+    if (s.includes('e'))  return s.replace('e', TONE_MAP.e[t]);
+    if (s.includes('ou')) return s.replace('o', TONE_MAP.o[t]);
+    for (let i = s.length - 1; i >= 0; i--) {
+        if (TONE_MAP[s[i]]) return s.slice(0,i) + TONE_MAP[s[i]][t] + s.slice(i+1);
+    }
+    return s;
+}
+
+function stripTone(s) {
+    return s
+        .replace(/[āáǎà]/g, 'a').replace(/[ēéěè]/g, 'e')
+        .replace(/[īíǐì]/g, 'i').replace(/[ōóǒò]/g, 'o')
+        .replace(/[ūúǔù]/g, 'u').replace(/[ǖǘǚǜ]/g, 'ü')
+        .toLowerCase().trim();
+}
+
+function getToneFromPinyin(s) {
+    if (/[āēīōūǖ]/.test(s)) return 1;
+    if (/[áéíóúǘ]/.test(s)) return 2;
+    if (/[ǎěǐǒǔǚ]/.test(s)) return 3;
+    if (/[àèìòùǜ]/.test(s)) return 4;
+    return 5;
+}
+
+// ─────────────────────────────────────────────────────────────
+// EVALUATION
+// ─────────────────────────────────────────────────────────────
+function evaluate(targetSyl, targetTone, transcript) {
+    try {
+        // Convert recognized Chinese text → pinyin
+        const full = getPinyin(transcript, { toneType: 'symbol', separator: ' ' }).trim();
+        if (!full) return null;
+        const firstSyl = full.split(/\s+/)[0];
+        const recSyl  = stripTone(firstSyl);
+        const recTone = getToneFromPinyin(firstSyl);
+
+        const sylMatch  = recSyl === targetSyl;
+        const toneMatch = recTone === targetTone;
+        return {
+            transcript,
+            pinyinDisplay: firstSyl,
+            recSyl, recTone,
+            sylMatch, toneMatch,
+            fullMatch: sylMatch && toneMatch,
+        };
+    } catch {
+        return null;
+    }
+}
+
+// ─────────────────────────────────────────────────────────────
+// GROUPS (same as index.html)
+// ─────────────────────────────────────────────────────────────
+const GROUPS = [
+    {id:'zhi_zi',      syl:['zi','zhi'],            cat:'z / zh (i)'},
+    {id:'chi_ci',      syl:['ci','chi'],             cat:'c / ch (i)'},
+    {id:'shi_si',      syl:['si','shi'],             cat:'s / sh (i)'},
+    {id:'zcs_i',       syl:['zi','ci','si'],         cat:'z / c / s'},
+    {id:'rflx4',       syl:['zhi','chi','shi','ri'], cat:'zh / ch / sh / r'},
+    {id:'za_zha',      syl:['za','zha'],             cat:'z / zh'},
+    {id:'ze_zhe',      syl:['ze','zhe'],             cat:'z / zh'},
+    {id:'zu_zhu',      syl:['zu','zhu'],             cat:'z / zh'},
+    {id:'zao_zhao',    syl:['zao','zhao'],           cat:'z / zh'},
+    {id:'zou_zhou',    syl:['zou','zhou'],           cat:'z / zh'},
+    {id:'zan_zhan',    syl:['zan','zhan'],           cat:'z / zh'},
+    {id:'zang_zhang',  syl:['zang','zhang'],         cat:'z / zh'},
+    {id:'zen_zhen',    syl:['zen','zhen'],           cat:'z / zh'},
+    {id:'zeng_zheng',  syl:['zeng','zheng'],         cat:'z / zh'},
+    {id:'zong_zhong',  syl:['zong','zhong'],         cat:'z / zh'},
+    {id:'zuo_zhuo',    syl:['zuo','zhuo'],           cat:'z / zh'},
+    {id:'ca_cha',      syl:['ca','cha'],             cat:'c / ch'},
+    {id:'cao_chao',    syl:['cao','chao'],           cat:'c / ch'},
+    {id:'cou_chou',    syl:['cou','chou'],           cat:'c / ch'},
+    {id:'can_chan',     syl:['can','chan'],            cat:'c / ch'},
+    {id:'cang_chang',  syl:['cang','chang'],         cat:'c / ch'},
+    {id:'cen_chen',    syl:['cen','chen'],           cat:'c / ch'},
+    {id:'ceng_cheng',  syl:['ceng','cheng'],         cat:'c / ch'},
+    {id:'cong_chong',  syl:['cong','chong'],         cat:'c / ch'},
+    {id:'sa_sha',      syl:['sa','sha'],             cat:'s / sh'},
+    {id:'sao_shao',    syl:['sao','shao'],           cat:'s / sh'},
+    {id:'sou_shou',    syl:['sou','shou'],           cat:'s / sh'},
+    {id:'san_shan',    syl:['san','shan'],           cat:'s / sh'},
+    {id:'sang_shang',  syl:['sang','shang'],         cat:'s / sh'},
+    {id:'sen_shen',    syl:['sen','shen'],           cat:'s / sh'},
+    {id:'seng_sheng',  syl:['seng','sheng'],         cat:'s / sh'},
+    {id:'ba_pa',       syl:['ba','pa'],              cat:'b / p'},
+    {id:'bi_pi',       syl:['bi','pi'],              cat:'b / p'},
+    {id:'bo_po',       syl:['bo','po'],              cat:'b / p'},
+    {id:'bao_pao',     syl:['bao','pao'],            cat:'b / p'},
+    {id:'bei_pei',     syl:['bei','pei'],            cat:'b / p'},
+    {id:'ban_pan',     syl:['ban','pan'],            cat:'b / p'},
+    {id:'bing_ping',   syl:['bing','ping'],          cat:'b / p'},
+    {id:'da_ta',       syl:['da','ta'],              cat:'d / t'},
+    {id:'di_ti',       syl:['di','ti'],              cat:'d / t'},
+    {id:'du_tu',       syl:['du','tu'],              cat:'d / t'},
+    {id:'dao_tao',     syl:['dao','tao'],            cat:'d / t'},
+    {id:'deng_teng',   syl:['deng','teng'],          cat:'d / t'},
+    {id:'ding_ting',   syl:['ding','ting'],          cat:'d / t'},
+    {id:'dui_tui',     syl:['dui','tui'],            cat:'d / t'},
+    {id:'duo_tuo',     syl:['duo','tuo'],            cat:'d / t'},
+    {id:'ge_ke',       syl:['ge','ke'],              cat:'g / k'},
+    {id:'gu_ku',       syl:['gu','ku'],              cat:'g / k'},
+    {id:'gao_kao',     syl:['gao','kao'],            cat:'g / k'},
+    {id:'gong_kong',   syl:['gong','kong'],          cat:'g / k'},
+    {id:'guo_kuo',     syl:['guo','kuo'],            cat:'g / k'},
+    {id:'jqx_i',       syl:['ji','qi','xi'],         cat:'j / q / x'},
+    {id:'jqx_ian',     syl:['jian','qian','xian'],   cat:'j / q / x'},
+    {id:'jqx_iang',    syl:['jiang','qiang','xiang'],cat:'j / q / x'},
+    {id:'jqx_iao',     syl:['jiao','qiao','xiao'],   cat:'j / q / x'},
+    {id:'jqx_ie',      syl:['jie','qie','xie'],      cat:'j / q / x'},
+    {id:'jqx_in',      syl:['jin','qin','xin'],      cat:'j / q / x'},
+    {id:'jqx_ing',     syl:['jing','qing','xing'],   cat:'j / q / x'},
+    {id:'jqx_iu',      syl:['jiu','qiu','xiu'],      cat:'j / q / x'},
+    {id:'jqx_iong',    syl:['jiong','qiong','xiong'],cat:'j / q / x'},
+    {id:'jqx_u',       syl:['ju','qu','xu'],          cat:'j / q / x'},
+    {id:'jqx_uan',     syl:['juan','quan','xuan'],    cat:'j / q / x'},
+    {id:'jqx_ue',      syl:['jue','que','xue'],       cat:'j / q / x'},
+    {id:'jqx_un',      syl:['jun','qun','xun'],       cat:'j / q / x'},
+    {id:'na_la',       syl:['na','la'],              cat:'n / l'},
+    {id:'ni_li',       syl:['ni','li'],              cat:'n / l'},
+    {id:'nu_lu',       syl:['nu','lu'],              cat:'n / l'},
+    {id:'nv_lv',       syl:['nü','lü'],             cat:'n / l (ü)'},
+    {id:'neng_leng',   syl:['neng','leng'],          cat:'n / l'},
+    {id:'ning_ling',   syl:['ning','ling'],          cat:'n / l'},
+    {id:'nian_lian',   syl:['nian','lian'],          cat:'n / l'},
+    {id:'niang_liang', syl:['niang','liang'],        cat:'n / l'},
+    {id:'nie_lie',     syl:['nie','lie'],            cat:'n / l'},
+    {id:'niu_liu',     syl:['niu','liu'],            cat:'n / l'},
+    {id:'ban_bang',    syl:['ban','bang'],           cat:'an / ang'},
+    {id:'fan_fang',    syl:['fan','fang'],           cat:'an / ang'},
+    {id:'man_mang',    syl:['man','mang'],           cat:'an / ang'},
+    {id:'shan_shang',  syl:['shan','shang'],         cat:'an / ang'},
+    {id:'zhan_zhang',  syl:['zhan','zhang'],         cat:'an / ang'},
+    {id:'ben_beng',    syl:['ben','beng'],           cat:'en / eng'},
+    {id:'fen_feng',    syl:['fen','feng'],           cat:'en / eng'},
+    {id:'zhen_zheng',  syl:['zhen','zheng'],         cat:'en / eng'},
+    {id:'shen_sheng',  syl:['shen','sheng'],         cat:'en / eng'},
+    {id:'bin_bing',    syl:['bin','bing'],           cat:'in / ing'},
+    {id:'lin_ling',    syl:['lin','ling'],           cat:'in / ing'},
+    {id:'jin_jing',    syl:['jin','jing'],           cat:'in / ing'},
+    {id:'qin_qing',    syl:['qin','qing'],           cat:'in / ing'},
+    {id:'jian_jiang',  syl:['jian','jiang'],         cat:'ian / iang'},
+    {id:'xian_xiang',  syl:['xian','xiang'],         cat:'ian / iang'},
+    {id:'guan_guang',  syl:['guan','guang'],         cat:'uan / uang'},
+    {id:'huan_huang',  syl:['huan','huang'],         cat:'uan / uang'},
+];
+
+// ─────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────
+const state = {
+    screen: 'home',
+    qCount: 15,
+    questions: [],
+    qIdx: 0,
+    score: 0,
+    listening: false,
+    result: null,   // null | { transcript, pinyinDisplay, sylMatch, toneMatch, fullMatch } | { error }
+};
+
+// ─────────────────────────────────────────────────────────────
+// QUESTION GENERATION
+// ─────────────────────────────────────────────────────────────
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function makeQuestions(n) {
+    const allSyllables = [];
+    for (const g of GROUPS) {
+        for (const syl of g.syl) {
+            for (const tone of [1,2,3,4]) {
+                allSyllables.push({ g, syl, tone });
+            }
+        }
+    }
+    // Shuffle and take n
+    const shuffled = [...allSyllables].sort(() => Math.random() - 0.5);
+    return shuffled.slice(0, n);
+}
+
+// ─────────────────────────────────────────────────────────────
+// SPEECH RECOGNITION
+// ─────────────────────────────────────────────────────────────
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function startListening() {
+    if (!SR) return;
+    if (state.listening) return;
+
+    const recognition = new SR();
+    recognition.lang = 'zh-CN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 3;
+    recognition.continuous = false;
+
+    state.listening = true;
+    updateMicState('listening');
+
+    recognition.onresult = (e) => {
+        // Try all alternatives; take the one that best matches our target
+        const q = state.questions[state.qIdx];
+        const transcripts = Array.from(e.results[0]).map(r => r.transcript);
+
+        let best = null;
+        for (const t of transcripts) {
+            const ev = evaluate(q.syl, q.tone, t);
+            if (!best || (ev && ev.fullMatch)) { best = ev || { transcript: t, error: 'parse' }; }
+            if (best && best.fullMatch) break;
+        }
+
+        state.listening = false;
+        state.result = best || { transcript: transcripts[0], error: 'parse' };
+        if (state.result.fullMatch) state.score++;
+        render();
+        requestAnimationFrame(() => document.querySelector('.result-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+    };
+
+    recognition.onerror = (e) => {
+        state.listening = false;
+        if (e.error === 'aborted') return;
+        const msgs = {
+            'not-allowed': 'Microphone access denied. Please allow microphone in your browser.',
+            'no-speech': 'No speech detected. Try again.',
+            'network': 'Network error — speech recognition requires internet.',
+            'audio-capture': 'No microphone found.',
+        };
+        state.result = { error: e.error, msg: msgs[e.error] || `Error: ${e.error}` };
+        render();
+    };
+
+    recognition.onend = () => {
+        if (state.listening) {
+            state.listening = false;
+            state.result = { error: 'no-speech', msg: 'No speech detected. Try again.' };
+            render();
+        }
+    };
+
+    recognition.start();
+}
+
+function updateMicState(st) {
+    const btn = document.querySelector('.mic-btn');
+    const status = document.querySelector('.mic-status');
+    if (!btn || !status) return;
+    if (st === 'listening') {
+        btn.classList.add('listening');
+        btn.textContent = '◼';
+        status.textContent = 'Listening…';
+        status.className = 'mic-status active';
+    } else {
+        btn.classList.remove('listening');
+        btn.textContent = '🎤';
+        status.textContent = SR ? 'Tap the mic and say it' : 'Not supported in this browser';
+        status.className = 'mic-status';
+    }
+}
+
+// ─────────────────────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────────────────────
+function render() {
+    const app = document.getElementById('app');
+    if (state.screen === 'home')     app.innerHTML = renderHome();
+    else if (state.screen === 'practice') app.innerHTML = renderPractice();
+    else                             app.innerHTML = renderResults();
+}
+
+function renderHome() {
+    const supported = !!SR;
+    return `
+        <div class="home-title">
+            <div class="home-name">听到你吗</div>
+            <div class="home-mode">🎤 Speak Mode</div>
+            <div class="home-sub">See a syllable, say it out loud in Chinese, and find out if the speech recognizer understood you.</div>
+        </div>
+        <div class="info-card">
+            <h3>How it works</h3>
+            <ul>
+                <li>A target syllable with tone mark is shown (e.g. zhōng)</li>
+                <li>Tap "Hear it" to listen to the correct pronunciation first</li>
+                <li>Tap the mic and say the syllable in Chinese</li>
+                <li>The app shows what it heard and whether the tone was right</li>
+            </ul>
+        </div>
+        ${!supported ? `
+        <div class="info-card warn">
+            <h3>⚠ Browser not supported</h3>
+            <ul>
+                <li>Speech recognition requires Chrome or Edge</li>
+                <li>Safari does not support this API</li>
+            </ul>
+        </div>` : ''}
+        <div class="settings-row">
+            <label>QUESTIONS</label>
+            <div class="pill-group">
+                ${[10,15,20].map(n => `<button class="pill${state.qCount===n?' active':''}" data-action="count" data-val="${n}">${n}</button>`).join('')}
+            </div>
+        </div>
+        <button class="btn-start" data-action="start" ${!supported ? 'disabled' : ''}>
+            ${supported ? 'Start Speaking →' : 'Use Chrome or Edge'}
+        </button>
+    `;
+}
+
+function renderPractice() {
+    const q = state.questions[state.qIdx];
+    const pct = (state.qIdx / state.questions.length * 100).toFixed(1);
+    const display = toneify(q.syl, q.tone);
+
+    const header = `
+        <div class="practice-header">
+            <button class="btn-back" data-action="home">← Home</button>
+            <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="score-badge">${state.score} / ${state.qIdx}</div>
+        </div>
+    `;
+
+    const target = `
+        <div class="target-card">
+            <div class="target-label">Say this syllable</div>
+            <div class="cat-tag">${q.g.cat}</div>
+            <div class="target-pinyin">${display}</div>
+            <div class="target-syl">${q.syl} · tone ${q.tone}</div>
+            <button class="hear-btn" data-action="hear">▶ Hear it</button>
+        </div>
+    `;
+
+    const mic = `
+        <div class="mic-area">
+            <br>
+            <button class="mic-btn${state.listening?' listening':''}${!SR?' disabled':''}"
+                data-action="mic">${state.listening ? '◼' : '🎤'}</button>
+            <div class="mic-status${state.listening?' active':''}">
+                ${state.listening ? 'Listening…' : (SR ? 'Tap the mic and say it' : 'Not supported in this browser')}
+            </div>
+        </div>
+    `;
+
+    let result = '';
+    if (state.result) {
+        const r = state.result;
+        if (r.error) {
+            result = `
+                <div class="result-card no-result">
+                    <div class="result-verdict">⚠ ${r.msg || 'Could not understand. Try again.'}</div>
+                    <div class="result-btns">
+                        <button class="btn-retry" data-action="retry">Try Again</button>
+                        <button class="btn-next-q" data-action="next">Skip →</button>
+                    </div>
+                </div>
+            `;
+        } else {
+            const cls = r.fullMatch ? 'full-match' : r.sylMatch ? 'tone-wrong' : 'syl-wrong';
+            let verdict = '';
+            if (r.fullMatch) {
+                verdict = `✓ Perfect! The app heard ${r.pinyinDisplay}`;
+            } else if (r.sylMatch) {
+                verdict = `Close! Right syllable but wrong tone — wanted ${display}, heard ${r.pinyinDisplay}`;
+            } else {
+                verdict = `✗ Expected ${display} but heard ${r.pinyinDisplay || r.transcript}`;
+            }
+            const nextLbl = state.qIdx + 1 >= state.questions.length ? 'See Results' : 'Next →';
+            result = `
+                <div class="result-card ${cls}">
+                    <div class="result-heard">The app heard</div>
+                    <div class="result-text">
+                        <span class="chars">${r.transcript}</span>
+                        <span class="arrow">→</span>
+                        <span class="recog-py">${r.pinyinDisplay || '?'}</span>
+                    </div>
+                    <div class="result-verdict">${verdict}</div>
+                    <div class="result-btns">
+                        <button class="btn-retry" data-action="retry">Try Again</button>
+                        <button class="btn-next-q" data-action="next">${nextLbl}</button>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    return header + target + mic + result;
+}
+
+function renderResults() {
+    const pct = Math.round(state.score / state.questions.length * 100);
+    const emoji = pct >= 90 ? '🏆' : pct >= 70 ? '🎉' : pct >= 50 ? '👍' : '💪';
+    const label = pct >= 90 ? 'Your pronunciation is excellent!' : pct >= 70 ? 'Great speaking!' : pct >= 50 ? 'Good effort — keep practicing!' : 'Keep going — it takes time!';
+    return `
+        <div class="results-card">
+            <div class="results-emoji">${emoji}</div>
+            <div class="results-score">${pct}<span class="results-pct">%</span></div>
+            <div class="results-label">${label} &nbsp; ${state.score} of ${state.questions.length} correct</div>
+            <div class="results-stats">
+                <div class="stat-box">
+                    <div class="val" style="color:var(--green)">${state.score}</div>
+                    <div class="key">CORRECT</div>
+                </div>
+                <div class="stat-box">
+                    <div class="val" style="color:var(--red)">${state.questions.length - state.score}</div>
+                    <div class="key">MISSED</div>
+                </div>
+            </div>
+            <div class="results-btns">
+                <button class="btn-outline" data-action="replay">Try Again</button>
+                <button class="btn-outline" data-action="home">← Home</button>
+            </div>
+        </div>
+    `;
+}
+
+// ─────────────────────────────────────────────────────────────
+// ACTIONS
+// ─────────────────────────────────────────────────────────────
+document.addEventListener('click', e => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const { action, val } = el.dataset;
+
+    if (action === 'count')  { state.qCount = +val; render(); }
+    if (action === 'start')  {
+        Object.assign(state, { screen:'practice', questions: makeQuestions(state.qCount), qIdx:0, score:0, result:null, listening:false });
+        render();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    if (action === 'hear')   {
+        const q = state.questions[state.qIdx];
+        playAudio(q.syl, q.tone);
+    }
+    if (action === 'mic')    { if (!state.listening && !state.result) startListening(); }
+    if (action === 'retry')  { state.result = null; state.listening = false; render(); }
+    if (action === 'next')   {
+        state.qIdx++;
+        state.result = null;
+        state.listening = false;
+        if (state.qIdx >= state.questions.length) {
+            state.screen = 'results'; render();
+        } else {
+            render();
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+    }
+    if (action === 'replay') {
+        Object.assign(state, { screen:'practice', questions: makeQuestions(state.qCount), qIdx:0, score:0, result:null, listening:false });
+        render();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    if (action === 'home')   { state.screen = 'home'; render(); }
+});
+
+render();
+</script>
+</body>
+</html>
